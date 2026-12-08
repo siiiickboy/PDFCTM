@@ -3,7 +3,7 @@
    conexión y para poder instalarla.
    Al cambiar archivos, sube el número de VERSION para que se actualice.
    ========================================================================= */
-const VERSION = 'pdfctm-v1.0.0';
+const VERSION = 'pdfctm-v1.0.1';
 const ASSETS = [
     './',
     './css/app.css',

@@ -90,6 +90,9 @@
     root.append(tb, workspace, status);
 
     // Interacción con la hoja
+    workspace.addEventListener('pointerdown', (e) => {
+      if (!sheet.contains(e.target)) clearSelection();
+    });
     sheet.addEventListener('pointerdown', (e) => {
       if (e.target === sheet || e.target === canvas || e.target === overlay) clearSelection();
     });
@@ -209,7 +212,7 @@
     canvas.height = Math.floor(vp.height * dpr);
     canvas.style.width = vp.width + 'px';
     canvas.style.height = vp.height + 'px';
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, vp.width, vp.height);
     if (state.renderTask) { try { state.renderTask.cancel(); } catch (_) { /* nada */ } }
@@ -261,7 +264,7 @@
       try { fontObj = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null; } catch (_) { fontObj = null; }
       const fname = ((fontObj && fontObj.name) || lower).toLowerCase();
       let family = 'Helvetica';
-      if (/times|serif|georgia|garamond|cambria/.test(fname) && !/sans/.test(fname)) family = 'Times';
+      if (/times|serif|georgia|garamond|cambria|caladea|book|palatino|minion|baskerville|didot|bodoni|century|constantia|tinos|roman|charter|cochin|perpetua|rockwell|bookman|schoolbook/.test(fname) && !/sans/.test(fname)) family = 'Times';
       else if (/courier|mono/.test(fname)) family = 'Courier';
       frags.push({
         text: clean, xPt: t[4], topPt: Math.max(0, t[5] - fh * 0.85),
@@ -304,7 +307,7 @@
         origXPt: l.xPt, origTopPt: l.topPt, origWidthPt: l.widthPt, origHeightPt: l.heightPt,
         xPt: l.xPt, topPt: l.topPt, widthPt: l.widthPt, heightPt: l.heightPt,
         text: l.text, fontSizePt: l.fontSizePt, fontFamily: l.fontFamily, bold: l.bold, italic: l.italic,
-        color: '#111827', bgColor: '#ffffff', bgTransparent: true, modified: false
+        color: '#111827', bgColor: '#ffffff', bgTransparent: false, modified: false
       });
     }
     // Campos de formulario y anotaciones de texto
@@ -323,7 +326,7 @@
         id: App.uid('ann'), isOriginal: true, isAnnotation: true, annotRect: a.rect.slice(),
         origXPt: x, origTopPt: y, origWidthPt: w, origHeightPt: h, xPt: x, topPt: y, widthPt: w, heightPt: h,
         text: txt, fontSizePt: Math.min(14, Math.max(9, Math.round(h * 0.65))), fontFamily: 'Helvetica',
-        bold: false, italic: false, color: '#111827', bgColor: '#ffffff', bgTransparent: true, modified: false, isField
+        bold: false, italic: false, color: '#111827', bgColor: '#ffffff', bgTransparent: false, modified: false, isField
       });
     }
     state.pages[num] = { blocks, patches: [], stamps: [], deletedOriginal: [], deletedAnnots: [], viewW: vp.width, viewH: vp.height };
@@ -376,6 +379,33 @@
       overlay.appendChild(el);
     });
 
+    // Máscaras: tapan el texto original (con el color real del fondo) cuando se edita
+    data.deletedOriginal.forEach((b) => {
+      if (b.isAnnotation) return;
+      const m = App.el('div', { class: 'pdf-mask' });
+      const mr = maskRect(b);
+      m.style.left = mr.x * s + 'px';
+      m.style.top = mr.top * s + 'px';
+      m.style.width = mr.w * s + 'px';
+      m.style.height = mr.h * s + 'px';
+      m.style.background = b.maskColor || '#ffffff';
+      overlay.appendChild(m);
+    });
+    data.blocks.forEach((b) => {
+      if (!b.isOriginal) return;
+      if (!b.sampled) sampleColors(b);
+      const m = App.el('div', { class: 'pdf-mask' });
+      const mr = maskRect(b);
+      m.style.left = mr.x * s + 'px';
+      m.style.top = mr.top * s + 'px';
+      m.style.width = mr.w * s + 'px';
+      m.style.height = mr.h * s + 'px';
+      m.style.background = b.maskColor || '#ffffff';
+      m.hidden = !b.modified;
+      b._mask = m;
+      overlay.appendChild(m);
+    });
+
     data.blocks.forEach((b) => {
       const el = App.el('div', { class: 'pdf-text' + (b.modified ? ' is-modified' : '') + (state.selected === b.id ? ' is-selected' : ''), 'data-id': b.id });
       el.style.left = b.xPt * s + 'px';
@@ -384,7 +414,7 @@
       if (b.widthPt > 160) el.style.maxWidth = (b.widthPt + 12) * s + 'px';
       if (b.isAnnotation) el.style.minHeight = b.heightPt * s + 'px';
       applyBlockStyle(el, b, false);
-      const handle = App.el('div', { class: 'pdf-handle', contenteditable: 'false', html: App.icon('grid', 12) + '<span>Mover</span>' });
+      const handle = App.el('div', { class: 'pdf-handle', contenteditable: 'false', html: App.icon('grid', 12), title: 'Arrastra para mover' });
       const textEl = App.el('div', { class: 'pdf-text-content', contenteditable: 'true', spellcheck: 'false', text: b.text });
       el.append(handle, textEl);
       textEl.addEventListener('focus', () => {
@@ -398,7 +428,6 @@
       });
       textEl.addEventListener('input', () => {
         b.text = textEl.innerText.replace(/\n$/, '');
-        if (b.isOriginal && !b.modified) b.bgTransparent = false;
         b.modified = true;
         el.classList.add('is-modified');
         applyBlockStyle(el, b, true);
@@ -427,6 +456,48 @@
     el.style.height = it.heightPt * s + 'px';
   }
 
+  /** Zona que ocupa el texto original (ajustada a las letras para no tapar líneas de tablas) */
+  function maskRect(b) {
+    const fh = b.origHeightPt / 1.25;
+    return { x: b.origXPt - 1, top: b.origTopPt + fh * 0.04, w: b.origWidthPt + 2, h: b.origHeightPt - fh * 0.2 };
+  }
+
+  /** Lee del dibujo de la página el color de fondo y el color de la letra de un bloque */
+  function sampleColors(b) {
+    b.sampled = true;
+    try {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const k = canvas.width / (parseFloat(canvas.style.width) || canvas.width) * state.scale;
+      const mr = maskRect(b);
+      const x = Math.max(0, Math.floor(mr.x * k));
+      const y = Math.max(0, Math.floor(mr.top * k));
+      const w = Math.min(canvas.width - x, Math.ceil(mr.w * k));
+      const h = Math.min(canvas.height - y, Math.ceil(mr.h * k));
+      if (w < 2 || h < 2) return;
+      const d = ctx.getImageData(x, y, w, h).data;
+      const bins = {};
+      const step = Math.max(1, Math.floor((w * h) / 6000)) * 4;
+      for (let i = 0; i < d.length; i += step) {
+        let r = d[i], g = d[i + 1], bl = d[i + 2];
+        if (d[i + 3] < 128) { r = 255; g = 255; bl = 255; }
+        const key = (r >> 4) + ',' + (g >> 4) + ',' + (bl >> 4);
+        const e = bins[key] || (bins[key] = { n: 0, r: 0, g: 0, b: 0 });
+        e.n++; e.r += r; e.g += g; e.b += bl;
+      }
+      const list = Object.values(bins).map((e) => ({ n: e.n, c: [e.r / e.n, e.g / e.n, e.b / e.n] })).sort((a, c) => c.n - a.n);
+      if (!list.length) return;
+      const bg = list[0].c;
+      const dist = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
+      const fg = list.find((e) => dist(e.c, bg) > 120);
+      const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+      b.maskColor = hex(bg);
+      if (!b.modified) {
+        b.bgColor = hex(bg);
+        if (fg) b.color = hex(fg.c);
+      }
+    } catch (_) { /* página sin acceso a píxeles: se usa blanco */ }
+  }
+
   function applyBlockStyle(el, b, editing) {
     el.style.fontFamily = fontCss(b.fontFamily);
     el.style.fontSize = b.fontSizePt * state.scale + 'px';
@@ -435,6 +506,7 @@
     const visible = editing || b.modified || !b.isOriginal;
     el.style.color = visible ? b.color : 'transparent';
     el.style.backgroundColor = visible ? (b.bgTransparent ? 'transparent' : (b.bgColor || '#ffffff')) : 'transparent';
+    if (b._mask) b._mask.hidden = !(editing || b.modified);
   }
 
   function drag(e, item, el) {
@@ -703,12 +775,13 @@
         }
       }
 
-      const white = (x, top, w, h) => {
+      const white = (x, top, w, h, color) => {
         const r = toPdf(x, top, w, h);
-        page.drawRectangle({ x: r.x, y: r.y, width: r.w, height: r.h, color: rgb(1, 1, 1) });
+        page.drawRectangle({ x: r.x, y: r.y, width: r.w, height: r.h, color: color ? hexRgb(color) : rgb(1, 1, 1) });
       };
-      d.deletedOriginal.forEach((b) => { if (!b.isAnnotation) white(b.origXPt - 2, b.origTopPt - 1, b.origWidthPt + 4, b.origHeightPt + 2); });
-      d.blocks.forEach((b) => { if (b.isOriginal && b.modified && !b.isAnnotation) white(b.origXPt - 2, b.origTopPt - 1, b.origWidthPt + 4, b.origHeightPt + 2); });
+      const cover = (b) => { const m = maskRect(b); white(m.x, m.top, m.w, m.h, b.maskColor); };
+      d.deletedOriginal.forEach((b) => { if (!b.isAnnotation) cover(b); });
+      d.blocks.forEach((b) => { if (b.isOriginal && b.modified && !b.isAnnotation) cover(b); });
       d.patches.forEach((p) => white(p.xPt, p.topPt, p.widthPt, p.heightPt));
 
       for (const b of d.blocks) {
@@ -721,7 +794,7 @@
         const lh = size * 1.22;
         const maxW = b.widthPt > 160 ? b.widthPt + 12 : Math.max(60, d.viewW - b.xPt - 8);
         const lines = wrap(text, font, size, maxW);
-        if (!b.bgTransparent && (!b.isOriginal || b.modified)) {
+        if (!b.bgTransparent && (!b.isOriginal || (b.bgColor && b.maskColor && b.bgColor.toLowerCase() !== b.maskColor.toLowerCase()))) {
           const boxH = lines.length * lh + 2;
           const boxW = Math.max(b.isOriginal ? 0 : b.widthPt, ...lines.map((l) => font.widthOfTextAtSize(l, size) + 6));
           const r = toPdf(b.xPt - 1, b.topPt, boxW, boxH);

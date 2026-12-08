@@ -456,7 +456,7 @@
         const style = tc.styles[it.fontName] || {};
         const bold = /bold|black|heavy|semibold|demibold|extrabold/i.test(fname) || !!(fontObj && fontObj.bold);
         const italic = /italic|oblique/i.test(fname) || !!(fontObj && fontObj.italic);
-        const serif = /times|georgia|garamond|cambria|book|serif/i.test(fname) && !/sans/i.test(fname) || style.fontFamily === 'serif';
+        const serif = /times|serif|georgia|garamond|cambria|caladea|book|palatino|minion|baskerville|didot|bodoni|century|constantia|tinos|roman|charter|cochin|perpetua|rockwell|bookman|schoolbook/i.test(fname) && !/sans/i.test(fname) || style.fontFamily === 'serif';
         const mono = /courier|mono|consol/i.test(fname) || style.fontFamily === 'monospace';
         const width = it.width * (vp.scale || 1);
         items.push({ str, x: t[4], baseline: t[5], size, width: width > 0 ? width : str.length * size * 0.5, bold, italic, serif, mono });
