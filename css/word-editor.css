@@ -1,0 +1,67 @@
+/* =========================================================================
+   PDFCTM · Editor de documentos
+   ========================================================================= */
+.toolbar.is-disabled { opacity: .45; pointer-events: none; }
+.doc-workspace {
+  flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: #e2e8f0;
+  display: flex; flex-direction: column; padding: 24px 12px 48px;
+}
+.doc-page {
+  --page-w: 816px; --page-h: 1056px;
+  width: var(--page-w); max-width: 100%; min-height: var(--page-h); margin: 0 auto; background: #fff;
+  padding: 76px 76px 90px; box-shadow: 0 10px 30px -10px rgba(15, 23, 42, .25); border-radius: 2px;
+  outline: none; font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.15; color: #111;
+  word-wrap: break-word; overflow-wrap: break-word; caret-color: var(--brand);
+}
+@media (max-width: 760px) {
+  .doc-workspace { padding: 0; background: #fff; }
+  .doc-page { width: 100%; min-height: 100%; padding: 18px 16px 80px; box-shadow: none; border-radius: 0; font-size: 12pt; }
+  .doc-zoom { display: none; }
+}
+.doc-page p { margin: 0 0 8pt; }
+.doc-page h1 { font-size: 20pt; margin: 12pt 0 6pt; color: #1f2937; }
+.doc-page h2 { font-size: 16pt; margin: 10pt 0 5pt; color: #1f2937; }
+.doc-page h3 { font-size: 14pt; margin: 8pt 0 4pt; color: #374151; }
+.doc-page h4 { font-size: 12pt; margin: 6pt 0 3pt; color: #374151; }
+.doc-page blockquote { margin: 6pt 0 8pt 24pt; padding-left: 10pt; border-left: 3px solid #cbd5e1; color: #374151; }
+.doc-page pre { background: #f1f5f9; padding: 8pt; border-radius: 4px; font-family: "Courier New", monospace; font-size: 10pt; white-space: pre-wrap; }
+.doc-page ul, .doc-page ol { margin: 0 0 8pt; padding-left: 26pt; }
+.doc-page li { margin: 0 0 2pt; }
+.doc-page table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; table-layout: auto; }
+.doc-page td, .doc-page th { border: 1px solid #94a3b8; padding: 4pt 6pt; vertical-align: top; min-width: 30px; }
+.doc-page th { background: #f1f5f9; font-weight: 700; text-align: left; }
+.doc-page img { max-width: 100%; height: auto; cursor: pointer; }
+.doc-page img.img-selected { outline: 3px solid var(--brand); outline-offset: 2px; }
+.doc-page hr { border: 0; border-top: 1px solid #94a3b8; margin: 10pt 0; }
+.doc-page a { color: #1d4ed8; }
+.doc-page .page-break {
+  display: block; height: 0; border-top: 2px dashed #94a3b8; margin: 22px -20px; position: relative; user-select: none;
+}
+.doc-page .page-break::after {
+  content: 'Salto de página'; position: absolute; left: 50%; top: -10px; transform: translateX(-50%);
+  background: #fff; color: #64748b; font: 600 11px/18px var(--font); padding: 0 8px;
+}
+
+/* Barra contextual (tabla / imagen) */
+.ctx-bar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 2px; padding: 4px 8px; background: #eff6ff; border-bottom: 1px solid #bfdbfe;
+  overflow-x: auto; scrollbar-width: none;
+}
+.ctx-bar::-webkit-scrollbar { display: none; }
+.ctx-title { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--brand-600); padding: 0 6px; flex-shrink: 0; }
+.ctx-bar .tb-btn { height: 32px; font-size: .78rem; }
+
+/* Impresión "exacta" del documento */
+@media print {
+  body.printing-doc { display: block; height: auto; overflow: visible; background: #fff; }
+  body.printing-doc > *:not(#views) { display: none !important; }
+  body.printing-doc #views { position: static; }
+  body.printing-doc .view:not([data-view="word"]) { display: none !important; }
+  body.printing-doc .view[data-view="word"] { position: static; display: block; }
+  body.printing-doc .view[data-view="word"] > *:not(.doc-workspace) { display: none !important; }
+  body.printing-doc .doc-workspace { display: block; overflow: visible; padding: 0; background: #fff; }
+  body.printing-doc .doc-page { width: auto; min-height: 0; padding: 0; box-shadow: none; zoom: 1 !important; }
+  body.printing-doc .doc-page .page-break { border: 0; margin: 0; break-before: page; page-break-before: always; }
+  body.printing-doc .doc-page .page-break::after { display: none; }
+  body.printing-doc .doc-page img.img-selected { outline: 0; }
+}

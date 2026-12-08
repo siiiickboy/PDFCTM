@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="PDFCTM: editor de PDF, documentos, hojas de cálculo y presentaciones, con conversión entre formatos. Funciona sin conexión." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PDFCTM" />
+  <title>PDFCTM — Suite de oficina y PDF</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/pdf-editor.css" />
+  <link rel="stylesheet" href="css/word-editor.css" />
+  <link rel="stylesheet" href="css/excel-editor.css" />
+  <link rel="stylesheet" href="css/ppt-editor.css" />
+  <link rel="stylesheet" href="css/converter.css" />
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!-- INTRO CORTA (≈1,3 s, se salta con un toque)                   -->
+  <!-- ============================================================ -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-inner">
+      <div class="intro-brand">PDFCTM</div>
+      <div class="intro-sub">© página creada por leonardo perez ruz</div>
+      <div class="intro-cowboy">see you space cowboy</div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- AVISO DE ORIENTACIÓN (solo celulares en horizontal)          -->
+  <!-- ============================================================ -->
+  <div id="rotate-lock" role="alert">
+    <div class="rotate-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+    </div>
+    <p class="rotate-title">Gira tu celular</p>
+    <p class="rotate-text">PDFCTM está diseñado para usarse en vertical.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- BARRA SUPERIOR                                               -->
+  <!-- ============================================================ -->
+  <header id="appbar">
+    <button id="btn-back" class="icon-btn" type="button" aria-label="Volver al inicio" hidden></button>
+    <a id="brand" href="#/" class="brand" aria-label="Ir al inicio">
+      <span class="brand-logo"></span>
+      <span class="brand-name">PDFCTM</span>
+    </a>
+    <div id="appbar-title" class="appbar-title">
+      <span id="doc-name" class="doc-name"></span>
+      <span id="doc-dirty" class="doc-dirty" hidden>Editado</span>
+    </div>
+    <div id="appbar-actions" class="appbar-actions"></div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- VISTAS                                                       -->
+  <!-- ============================================================ -->
+  <main id="views">
+
+    <!-- INICIO -->
+    <section class="view" data-view="home">
+      <div class="home-scroll">
+        <div class="home-hero">
+          <h1>Tu oficina en el bolsillo</h1>
+          <p>Edita PDF, documentos, hojas de cálculo y presentaciones, y convierte entre formatos. Todo se procesa en tu equipo: tus archivos no se suben a ningún servidor.</p>
+          <button id="btn-install" class="btn btn-primary" type="button" hidden></button>
+          <p id="install-hint" class="install-hint" hidden></p>
+        </div>
+
+        <h2 class="home-section-title">Crear o editar</h2>
+        <div class="tool-grid">
+          <a class="tool-card" href="#/pdf" style="--c:#dc2626">
+            <span class="tool-icon" data-icon="filePdf"></span>
+            <span class="tool-name">Editor PDF</span>
+            <span class="tool-desc">Editar texto, firmar, tapar, imágenes y páginas</span>
+          </a>
+          <a class="tool-card" href="#/word" style="--c:#2563eb">
+            <span class="tool-icon" data-icon="fileText"></span>
+            <span class="tool-name">Documento</span>
+            <span class="tool-desc">Estilo Word: formato, tablas, listas e imágenes</span>
+          </a>
+          <a class="tool-card" href="#/excel" style="--c:#16a34a">
+            <span class="tool-icon" data-icon="fileSheet"></span>
+            <span class="tool-name">Hoja de cálculo</span>
+            <span class="tool-desc">Estilo Excel: fórmulas, hojas, formato y orden</span>
+          </a>
+          <a class="tool-card" href="#/ppt" style="--c:#ea580c">
+            <span class="tool-icon" data-icon="fileSlides"></span>
+            <span class="tool-name">Presentación</span>
+            <span class="tool-desc">Estilo PowerPoint: diapositivas, formas y modo presentar</span>
+          </a>
+        </div>
+
+        <h2 class="home-section-title">Convertir</h2>
+        <div class="convert-shortcuts">
+          <a href="#/convert?from=pdf&to=docx" class="chip">PDF → Word</a>
+          <a href="#/convert?from=pdf&to=xlsx" class="chip">PDF → Excel</a>
+          <a href="#/convert?from=pdf&to=pptx" class="chip">PDF → PowerPoint</a>
+          <a href="#/convert?from=docx&to=pdf" class="chip">Word → PDF</a>
+          <a href="#/convert?from=xlsx&to=pdf" class="chip">Excel → PDF</a>
+          <a href="#/convert?from=pptx&to=pdf" class="chip">PowerPoint → PDF</a>
+          <a href="#/convert?from=image&to=pdf" class="chip">Imágenes → PDF</a>
+          <a href="#/convert?tool=merge" class="chip">Unir PDF</a>
+          <a href="#/convert" class="chip chip-strong">Todos los formatos →</a>
+        </div>
+
+        <!-- Footer: solo en la pantalla de inicio y dentro del flujo normal (no fijo) -->
+        <footer id="footer">
+          <div class="footer-credit"><strong>PDFCTM</strong> · © página creada por leonardo perez ruz · <em>see you space cowboy</em></div>
+          <div class="footer-contact">
+            <a href="mailto:leonardo.93@outlook.es?subject=Consulta%20por%20desarrollo%20web%20o%20app%20m%C3%B3vil&amp;body=Hola!%20quisiera%20preguntar%20por%20sus%20servicios%20de%20desarrollo%20web%20y%20app%20moviles" class="footer-link">
+              <span data-icon="mail"></span> leonardo.93@outlook.es
+            </a>
+            <span class="footer-phone">Páginas web y apps: <strong>+56963516362</strong></span>
+          </div>
+          <div class="footer-actions">
+            <a class="btn btn-whatsapp" href="https://wa.me/56963516362?text=Hola!%20quisiera%20preguntar%20por%20sus%20servicios%20de%20desarrollo%20web%20y%20app%20moviles" target="_blank" rel="noopener noreferrer">
+              <span data-icon="whatsapp"></span> WhatsApp
+            </a>
+            <button id="btn-donate" class="btn btn-donate" type="button"><span data-icon="heart"></span> Donar / Apoyar</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- EDITOR PDF -->
+    <section class="view" data-view="pdf"></section>
+    <!-- DOCUMENTO (WORD) -->
+    <section class="view" data-view="word"></section>
+    <!-- HOJA DE CÁLCULO (EXCEL) -->
+    <section class="view" data-view="excel"></section>
+    <!-- PRESENTACIÓN (POWERPOINT) -->
+    <section class="view" data-view="ppt"></section>
+    <!-- CONVERSOR -->
+    <section class="view" data-view="convert"></section>
+  </main>
+
+  <!-- Capas globales -->
+  <div id="toasts" aria-live="polite"></div>
+  <div id="busy" hidden><div class="busy-box"><div class="spinner"></div><p id="busy-text">Procesando…</p></div></div>
+  <div id="drop-overlay" hidden><div>Suelta el archivo para abrirlo</div></div>
+
+  <!-- Modal de donaciones -->
+  <template id="tpl-donate">
+    <div class="donate-grid">
+      <div class="donate-card">
+        <div class="donate-head"><span class="dot" style="background:#10b981"></span><strong>Banco Bci</strong><span class="tag">Cuenta Prima</span></div>
+        <dl>
+          <div><dt>Titular</dt><dd>LEONARDO ANDRES PEREZ <button class="copy-btn" data-copy="LEONARDO ANDRES PEREZ">Copiar</button></dd></div>
+          <div><dt>RUT</dt><dd>18.566.010-9 <button class="copy-btn" data-copy="18.566.010-9">Copiar</button></dd></div>
+          <div><dt>Banco</dt><dd>Banco Bci</dd></div>
+          <div><dt>Tipo de cuenta</dt><dd>Cuenta Prima</dd></div>
+          <div><dt>N° de cuenta</dt><dd><strong>33496561</strong> <button class="copy-btn" data-copy="33496561">Copiar</button></dd></div>
+          <div><dt>Correo</dt><dd>leonardo.93@outlook.es <button class="copy-btn" data-copy="leonardo.93@outlook.es">Copiar</button></dd></div>
+        </dl>
+        <button class="btn btn-dark btn-block copy-all" data-copy="LEONARDO ANDRES PEREZ&#10;18.566.010-9&#10;Banco Bci&#10;Cuenta Prima&#10;33496561&#10;leonardo.93@outlook.es">Copiar todos los datos</button>
+      </div>
+      <div class="donate-card">
+        <div class="donate-head"><span class="dot" style="background:#65a30d"></span><strong>Banco Falabella</strong><span class="tag">Cuenta Corriente</span></div>
+        <dl>
+          <div><dt>Titular</dt><dd>Leonardo andres Perez <button class="copy-btn" data-copy="Leonardo andres Perez">Copiar</button></dd></div>
+          <div><dt>RUT</dt><dd>185660109 <button class="copy-btn" data-copy="185660109">Copiar</button></dd></div>
+          <div><dt>Banco</dt><dd>Banco Falabella</dd></div>
+          <div><dt>Tipo de cuenta</dt><dd>Cuenta Corriente</dd></div>
+          <div><dt>N° de cuenta</dt><dd><strong>1-981-324733-1</strong> <button class="copy-btn" data-copy="1-981-324733-1">Copiar</button></dd></div>
+          <div><dt>Correo</dt><dd>leonardo.93@outlook.es <button class="copy-btn" data-copy="leonardo.93@outlook.es">Copiar</button></dd></div>
+        </dl>
+        <button class="btn btn-dark btn-block copy-all" data-copy="Leonardo andres Perez&#10;185660109&#10;leonardo.93@outlook.es&#10;Banco Falabella&#10;Cuenta Corriente&#10;1-981-324733-1">Copiar todos los datos</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Núcleo -->
+  <script src="js/core/icons.js"></script>
+  <script src="js/core/app.js"></script>
+  <script src="js/core/ui.js"></script>
+  <!-- Conversión (modelo común) -->
+  <script src="js/convert/importers.js"></script>
+  <script src="js/convert/exporters.js"></script>
+  <!-- Editores y conversor -->
+  <script src="js/editors/signature.js"></script>
+  <script src="js/editors/pdf-editor.js"></script>
+  <script src="js/editors/word-editor.js"></script>
+  <script src="js/editors/excel-editor.js"></script>
+  <script src="js/editors/ppt-editor.js"></script>
+  <script src="js/convert/converter.js"></script>
+  <!-- Arranque -->
+  <script src="js/core/main.js"></script>
+</body>
+</html>

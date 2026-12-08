@@ -1,0 +1,54 @@
+/* =========================================================================
+   PDFCTM · Hoja de cálculo
+   ========================================================================= */
+.fx-bar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #f8fafc; border-bottom: 1px solid var(--line);
+}
+.fx-bar.is-disabled { opacity: .45; pointer-events: none; }
+.fx-ref {
+  min-width: 58px; max-width: 110px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 700; font-size: .8rem; color: #166534;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fx-label { font-style: italic; font-weight: 700; color: var(--muted); font-family: Georgia, serif; }
+.fx-input {
+  flex: 1; min-width: 0; height: 34px; border: 1px solid var(--line-2); border-radius: 8px; padding: 0 10px; font-size: 16px; background: #fff;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.fx-input:focus { outline: 2px solid #86efac; border-color: #16a34a; }
+.fx-ok { width: 36px; height: 34px; border: 0; border-radius: 8px; background: #16a34a; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.sheet-host { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.sheet-host .empty-state { margin: auto; }
+.sheet-pane { position: absolute; inset: 0; }
+.sheet-pane .jexcel_container { display: block; padding: 0; width: 100%; height: 100%; }
+.sheet-pane .jexcel_content { box-shadow: none; padding: 0; border: 0; }
+.sheet-pane .jexcel { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 11pt; border-left: 0; }
+.sheet-pane .jexcel > thead > tr > td { background: #f1f5f9; color: #475569; font-weight: 600; font-size: 12px; }
+.sheet-pane .jexcel > tbody > tr > td:first-child { background: #f1f5f9; color: #475569; font-size: 12px; }
+.sheet-pane .jexcel > tbody > tr > td { padding: 2px 5px; }
+.sheet-pane .jexcel .highlight-selected { background-color: rgba(22, 163, 74, .08); }
+.sheet-pane .jexcel > thead > tr > td.selected, .sheet-pane .jexcel > tbody > tr.selected > td:first-child { background: #dcfce7; color: #166534; }
+.jexcel_corner { background-color: #16a34a !important; }
+.sheet-pane .jexcel .highlight-left { border-left: 2px solid #16a34a; }
+.sheet-pane .jexcel .highlight-right { border-right: 2px solid #16a34a; }
+.sheet-pane .jexcel .highlight-top { border-top: 2px solid #16a34a; }
+.sheet-pane .jexcel .highlight-bottom { border-bottom: 2px solid #16a34a; }
+@media (pointer: coarse) {
+  .sheet-pane .jexcel > tbody > tr > td { height: 34px; }
+  .sheet-pane .jexcel > thead > tr > td { height: 30px; }
+}
+.jexcel_contextmenu { font-family: var(--font); border-radius: 10px; box-shadow: var(--shadow); z-index: 9000 !important; }
+.jexcel_contextmenu > div a { font-size: .86rem; }
+
+.sheet-tabs {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 4px 8px calc(4px + var(--safe-b));
+  background: #f8fafc; border-top: 1px solid var(--line); min-height: 44px;
+}
+.tabs-list { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.tabs-list::-webkit-scrollbar { display: none; }
+.sheet-tab {
+  border: 1px solid var(--line); background: #fff; border-radius: 8px 8px 8px 8px; padding: 7px 14px; font-size: .84rem; font-weight: 600;
+  white-space: nowrap; color: #475569; flex-shrink: 0;
+}
+.sheet-tab.active { background: #dcfce7; color: #166534; border-color: #86efac; }

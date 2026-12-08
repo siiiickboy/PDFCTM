@@ -1,0 +1,90 @@
+/* =========================================================================
+   PDFCTM · Editor PDF
+   ========================================================================= */
+.pdf-workspace {
+  flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; background: #e2e8f0;
+}
+.pdf-stage { margin: 0 auto; padding: 24px 24px 40px; }
+@media (max-width: 760px) { .pdf-stage { padding: 8px 8px 28px; } }
+.pdf-sheet {
+  position: relative; background: #fff; border-radius: 3px; user-select: none;
+  box-shadow: 0 12px 32px -4px rgba(15, 23, 42, .18), 0 4px 12px -2px rgba(15, 23, 42, .08);
+  touch-action: pan-x pan-y;
+}
+.pdf-sheet canvas { display: block; border-radius: 3px; }
+.pdf-overlay { position: absolute; inset: 0; }
+
+.pdf-text {
+  position: absolute; z-index: 20; line-height: 1.22; padding: 1px 3px; border-radius: 3px;
+  border: 1px solid transparent; white-space: pre-wrap; word-break: break-word; min-width: 14px; min-height: 14px;
+  transition: box-shadow .12s, background-color .12s;
+}
+.pdf-text-content { outline: none; caret-color: var(--brand); cursor: text; user-select: text; -webkit-user-select: text; min-height: 1em; }
+.show-guides .pdf-text { border: 1px dashed rgba(37, 99, 235, .35); }
+.pdf-text:hover { border: 1px dashed rgba(37, 99, 235, .85); }
+.pdf-text.is-modified:not(.is-selected) { border: 1px dashed rgba(16, 185, 129, .7); }
+.pdf-text.is-selected, .pdf-text.is-editing {
+  z-index: 300 !important; border: 1.5px solid var(--brand) !important; box-shadow: 0 4px 14px rgba(37, 99, 235, .2);
+}
+.pdf-handle {
+  position: absolute; top: -22px; left: -1px; height: 21px; padding: 0 7px; display: none; align-items: center; gap: 4px;
+  background: var(--brand); color: #fff; font: 600 11px/1 var(--font); font-style: normal; border-radius: 5px 5px 0 0;
+  cursor: grab; user-select: none; touch-action: none; white-space: nowrap;
+}
+.pdf-handle:active { cursor: grabbing; }
+.pdf-text.is-selected .pdf-handle, .pdf-text.is-editing .pdf-handle { display: inline-flex; }
+
+.pdf-patch {
+  position: absolute; z-index: 20; background: #fff; border: 1.5px dashed #94a3b8; border-radius: 3px;
+  cursor: move; touch-action: none; min-width: 12px; min-height: 8px;
+}
+.pdf-patch.is-selected { border: 1.5px solid var(--brand); z-index: 300; }
+
+.pdf-stamp {
+  position: absolute; z-index: 20; cursor: move; touch-action: none; outline: 1.5px dashed transparent; border-radius: 3px;
+}
+.pdf-stamp:hover { outline-color: rgba(37, 99, 235, .5); }
+.pdf-stamp.is-selected { outline: 1.5px solid var(--brand); z-index: 300; }
+.pdf-stamp img { width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+.pdf-resize {
+  position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--brand); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .35);
+  cursor: nwse-resize; touch-action: none; display: none;
+}
+.is-selected > .pdf-resize, .pdf-stamp:hover > .pdf-resize, .pdf-patch:hover > .pdf-resize { display: block; }
+
+/* En pantallas táctiles las manijas son más grandes para el dedo */
+@media (pointer: coarse) {
+  .pdf-handle { height: 28px; top: -29px; padding: 0 10px; font-size: 12px; }
+  .pdf-resize { width: 28px; height: 28px; right: -14px; bottom: -14px; }
+}
+
+.sb-label { font-weight: 600; color: #334155; min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Firma */
+.sig-panel { display: flex; flex-direction: column; gap: 12px; }
+.sig-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.sig-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.sig-opt { border: 1px solid var(--line-2); background: #fff; border-radius: 9px; padding: 7px 11px; font-size: .82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.sig-opt.active { border: 2px solid #4f46e5; background: #eef2ff; color: #4338ca; padding: 6px 10px; }
+.sig-dot { width: 11px; height: 11px; border-radius: 50%; }
+.sig-canvas-wrap { position: relative; border: 2px dashed var(--line-2); border-radius: 14px; background: #f8fafc; overflow: hidden; }
+.sig-canvas { display: block; width: 100%; height: 200px; touch-action: none; cursor: crosshair; }
+.sig-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: .85rem; pointer-events: none; }
+.sig-baseline { position: absolute; left: 30px; right: 30px; bottom: 34px; border-bottom: 1px solid #cbd5e1; pointer-events: none; }
+.sig-actions { display: flex; justify-content: space-between; gap: 8px; }
+.sig-pick { width: 100%; border: 2px dashed #a5b4fc; background: #eef2ff; color: #4338ca; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.sig-pick small { color: var(--muted); font-weight: 400; }
+.sig-digitize { display: flex; flex-direction: column; gap: 10px; background: #f8fafc; border: 1px solid var(--line); padding: 12px; border-radius: 12px; }
+.sig-range { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; font-weight: 600; }
+.sig-range input { width: 100%; accent-color: #4f46e5; }
+.sig-preview { border: 1px solid var(--line-2); border-radius: 10px; min-height: 110px; display: flex; align-items: center; justify-content: center; padding: 10px; }
+.sig-preview img { max-height: 130px; max-width: 100%; }
+.checkerboard {
+  background-color: #fff;
+  background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
