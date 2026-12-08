@@ -51,6 +51,10 @@ python -m http.server 8080
 3. **En Android:** menú de Chrome → *Instalar aplicación*. Instalada, queda bloqueada en vertical.
 4. **En iPhone/iPad:** Safari → Compartir → *Agregar a inicio*.
 
+### Íconos de los archivos en Windows
+
+Al instalar la app, los archivos .pdf, .docx, .xlsx, .pptx y .csv que se abren con PDFCTM muestran el ícono de PDFCTM (carpeta `icons/file-*.png`). Si la app se instaló con una versión anterior, hay que desinstalarla e instalarla de nuevo para que Windows tome los íconos.
+
 Cuando cambies archivos, sube el número de `VERSION` en `sw.js` para que los usuarios reciban la actualización.
 
 ## Orientación vertical

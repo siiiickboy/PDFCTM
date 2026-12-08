@@ -3,7 +3,7 @@
    conexión y para poder instalarla.
    Al cambiar archivos, sube el número de VERSION para que se actualice.
    ========================================================================= */
-const VERSION = 'pdfctm-v1.0.1';
+const VERSION = 'pdfctm-v1.0.2';
 const ASSETS = [
     './',
     './css/app.css',
@@ -14,6 +14,11 @@ const ASSETS = [
     './css/word-editor.css',
     './icons/apple-touch-icon.png',
     './icons/favicon.svg',
+    './icons/file-csv.png',
+    './icons/file-docx.png',
+    './icons/file-pdf.png',
+    './icons/file-pptx.png',
+    './icons/file-xlsx.png',
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
