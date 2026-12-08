@@ -411,12 +411,28 @@
       el.style.left = b.xPt * s + 'px';
       el.style.top = b.topPt * s + 'px';
       el.style.minWidth = Math.max(20, b.widthPt * s) + 'px';
-      if (b.widthPt > 160) el.style.maxWidth = (b.widthPt + 12) * s + 'px';
+      if (b.boxW) { el.style.width = b.boxW * s + 'px'; el.style.minWidth = '0'; }
+      else if (wrapsByWidth(b)) el.style.maxWidth = (b.widthPt + 12) * s + 'px';
       if (b.isAnnotation) el.style.minHeight = b.heightPt * s + 'px';
       applyBlockStyle(el, b, false);
       const handle = App.el('div', { class: 'pdf-handle', contenteditable: 'false', html: App.icon('grid', 12), title: 'Arrastra para mover' });
       const textEl = App.el('div', { class: 'pdf-text-content', contenteditable: 'true', spellcheck: 'false', text: b.text });
-      el.append(handle, textEl);
+      // Manija para estirar o achicar el ancho del cuadro de texto
+      const stretch = App.el('div', { class: 'pdf-stretch', contenteditable: 'false', title: 'Arrastra para cambiar el ancho' });
+      el.append(handle, textEl, stretch);
+      stretch.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        select(b.id);
+        const startW = b.boxW || el.offsetWidth / state.scale;
+        App.ui.drag(e, (dx) => {
+          b.boxW = Math.max(16, startW + dx / state.scale);
+          el.style.width = b.boxW * state.scale + 'px';
+          el.style.minWidth = '0';
+          el.style.maxWidth = 'none';
+          if (b.isOriginal && !b.modified) { b.modified = true; el.classList.add('is-modified'); applyBlockStyle(el, b, true); }
+          markDirty();
+        });
+      });
       textEl.addEventListener('focus', () => {
         select(b.id);
         el.classList.add('is-editing');
@@ -446,6 +462,12 @@
       });
       overlay.appendChild(el);
     });
+  }
+
+  /** Los párrafos de varias líneas mantienen su ancho; las líneas sueltas pueden crecer hacia la derecha */
+  function wrapsByWidth(b) {
+    if (!b.isOriginal) return false;
+    return b.widthPt > 160 && b.origHeightPt > b.fontSizePt * 1.25 * 1.6;
   }
 
   function place(el, it) {
@@ -792,7 +814,7 @@
         const font = b.bold && b.italic ? fam.boldItalic : b.bold ? fam.bold : b.italic ? fam.italic : fam.normal;
         const size = b.fontSizePt;
         const lh = size * 1.22;
-        const maxW = b.widthPt > 160 ? b.widthPt + 12 : Math.max(60, d.viewW - b.xPt - 8);
+        const maxW = b.boxW ? Math.max(10, b.boxW - 6) : (wrapsByWidth(b) ? b.widthPt + 12 : Math.max(60, d.viewW - b.xPt - 8));
         const lines = wrap(text, font, size, maxW);
         if (!b.bgTransparent && (!b.isOriginal || (b.bgColor && b.maskColor && b.bgColor.toLowerCase() !== b.maskColor.toLowerCase()))) {
           const boxH = lines.length * lh + 2;

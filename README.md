@@ -29,7 +29,8 @@ PDFCTM/
 │   ├── convert/            Lectores (importers), escritores (exporters) y pantalla de conversión
 │   └── editors/            Editor PDF, firma, documento, hoja de cálculo y presentación
 ├── vendor/                 Librerías de código abierto (incluidas, sin CDN) y sus licencias
-└── icons/                  Íconos de la app
+├── icons/                  Íconos de la app
+└── windows/                Script opcional para poner el ícono de PDFCTM a los archivos en Windows
 ```
 
 ## Cómo probarla en tu PC
@@ -53,7 +54,13 @@ python -m http.server 8080
 
 ### Íconos de los archivos en Windows
 
-Al instalar la app, los archivos .pdf, .docx, .xlsx, .pptx y .csv que se abren con PDFCTM muestran el ícono de PDFCTM (carpeta `icons/file-*.png`). Si la app se instaló con una versión anterior, hay que desinstalarla e instalarla de nuevo para que Windows tome los íconos.
+Chrome y Edge registran PDFCTM para abrir los archivos, pero en Windows no les ponen ícono propio (por eso se ven en blanco). Para arreglarlo, en el PC donde la instalaste:
+
+1. Elige PDFCTM como programa predeterminado (clic derecho en un PDF > Abrir con > Elegir otra aplicación > PDFCTM > Usar siempre). Repite con .docx, .xlsx, .pptx si quieres.
+2. Abre la carpeta `windows/` y haz doble clic en **PONER-ICONOS.cmd**.
+3. Si aún se ven en blanco, reinicia el PC.
+
+Solo cambia la configuración de tu usuario (no pide permisos de administrador). Para deshacerlo: **QUITAR-ICONOS.cmd**. Si reinstalas la app, vuelve a ejecutarlo.
 
 Cuando cambies archivos, sube el número de `VERSION` en `sw.js` para que los usuarios reciban la actualización.
 

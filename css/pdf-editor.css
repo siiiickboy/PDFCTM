@@ -36,6 +36,12 @@
 .pdf-handle:active { cursor: grabbing; }
 .pdf-text.is-selected .pdf-handle, .pdf-text.is-editing .pdf-handle { display: inline-flex; }
 
+.pdf-stretch {
+  position: absolute; top: 50%; right: -8px; transform: translateY(-50%); width: 10px; height: 26px; min-height: 60%;
+  border-radius: 5px; background: var(--brand); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .35);
+  cursor: ew-resize; touch-action: none; display: none;
+}
+.pdf-text.is-selected .pdf-stretch, .pdf-text.is-editing .pdf-stretch { display: block; }
 .pdf-patch {
   position: absolute; z-index: 20; background: #fff; border: 1.5px dashed #94a3b8; border-radius: 3px;
   cursor: move; touch-action: none; min-width: 12px; min-height: 8px;
@@ -59,6 +65,7 @@
 /* En pantallas táctiles las manijas son más grandes para el dedo */
 @media (pointer: coarse) {
   .pdf-handle { width: 30px; height: 30px; left: -34px; }
+  .pdf-stretch { width: 16px; right: -12px; height: 34px; }
   .pdf-resize { width: 28px; height: 28px; right: -14px; bottom: -14px; }
 }
 
