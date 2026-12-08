@@ -54,13 +54,7 @@ python -m http.server 8080
 
 ### Íconos de los archivos en Windows
 
-Chrome y Edge registran PDFCTM para abrir los archivos, pero en Windows no les ponen ícono propio (por eso se ven en blanco). Para arreglarlo, en el PC donde la instalaste:
-
-1. Elige PDFCTM como programa predeterminado (clic derecho en un PDF > Abrir con > Elegir otra aplicación > PDFCTM > Usar siempre). Repite con .docx, .xlsx, .pptx si quieres.
-2. Abre la carpeta `windows/` y haz doble clic en **PONER-ICONOS.cmd**.
-3. Si aún se ven en blanco, reinicia el PC.
-
-Solo cambia la configuración de tu usuario (no pide permisos de administrador). Para deshacerlo: **QUITAR-ICONOS.cmd**. Si reinstalas la app, vuelve a ejecutarlo.
+Chrome y Edge registran PDFCTM para abrir los archivos, pero en Windows no les ponen ícono (se ven en blanco). Un sitio web no tiene permiso para cambiar eso, así que la pantalla de inicio (en PC con Windows) muestra el botón **"Descargar ajuste de íconos"**, que baja `windows/PDFCTM-iconos.cmd`. El usuario lo abre con doble clic una vez, después de elegir PDFCTM como programa para abrir PDF. Solo cambia la configuración de su usuario, sin permisos de administrador. Si Chrome actualiza la app y vuelven a quedar en blanco, se ejecuta de nuevo.
 
 Cuando cambies archivos, sube el número de `VERSION` en `sw.js` para que los usuarios reciban la actualización.
 

@@ -71,6 +71,11 @@
     installHint.textContent = 'Estás abriendo el archivo directamente. Para instalarla como app y usarla sin internet, publícala en un servidor con HTTPS (por ejemplo GitHub Pages). Revisa el README.';
   }
 
+  // Ajuste de íconos de archivos: solo en PC con Windows
+  if (/Windows/i.test(navigator.userAgent) && !App.isTouch() && location.protocol !== 'file:') {
+    document.getElementById('win-icons').hidden = false;
+  }
+
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').then((reg) => {

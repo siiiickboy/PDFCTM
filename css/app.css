@@ -143,6 +143,12 @@ body:not([data-view="home"]) .brand { display: none; }
 .home-hero { padding: 22px 18px 8px; max-width: 980px; width: 100%; margin: 0 auto; }
 .home-hero h1 { margin: 0 0 6px; font-size: clamp(1.45rem, 5.5vw, 2.1rem); letter-spacing: -.02em; color: var(--ink); }
 .home-hero p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; font-size: .95rem; max-width: 640px; }
+.win-icons {
+  margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; font-size: .85rem;
+}
+.win-icons div { flex: 1 1 320px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.win-icons strong { color: var(--ink); }
 .install-hint { font-size: .85rem; background: var(--brand-50); color: #1e3a8a; padding: 10px 12px; border-radius: 10px; }
 .home-section-title { max-width: 980px; width: 100%; margin: 14px auto 10px; padding: 0 18px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .tool-grid {
